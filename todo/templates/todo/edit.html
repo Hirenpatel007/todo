@@ -1,0 +1,107 @@
+{% extends 'todo/base.html' %}
+
+{% block title %}Edit Task{% endblock %}
+
+{% block extra_style %}
+<style>
+    .edit-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #4a5568; font-weight: 600; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .btn { padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 100%; }
+    .btn-secondary { background: #e2e8f0; color: #4a5568; width: 100%; margin-top: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'todo_detail' todo.pk %}" style="color: #667eea; text-decoration: none;">← Back to Task</a>
+</div>
+
+<div class="edit-card">
+    <h1 style="margin-bottom: 30px; color: #2d3748;">✏️ Edit Task</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Title *</label>
+            <input type="text" name="title" value="{{ todo.title }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" rows="4">{{ todo.description }}</textarea>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Priority</label>
+                <select name="priority">
+                    <option value="low" {% if todo.priority == 'low' %}selected{% endif %}>Low</option>
+                    <option value="medium" {% if todo.priority == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="high" {% if todo.priority == 'high' %}selected{% endif %}>High</option>
+                    <option value="urgent" {% if todo.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Status</label>
+                <select name="status">
+                    <option value="todo" {% if todo.status == 'todo' %}selected{% endif %}>To Do</option>
+                    <option value="in_progress" {% if todo.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="completed" {% if todo.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="archived" {% if todo.status == 'archived' %}selected{% endif %}>Archived</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category">
+                    <option value="">No Category</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if todo.category.id == cat.id %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" name="due_date" value="{{ todo.due_date|date:'Y-m-d' }}">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Tags (comma separated)</label>
+            <input type="text" name="tags" value="{{ todo.tags }}">
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Estimated Time (minutes)</label>
+                <input type="number" name="estimated_time" value="{{ todo.estimated_time }}">
+            </div>
+            
+            <div class="form-group">
+                <label>Progress (%)</label>
+                <input type="number" name="progress" value="{{ todo.progress }}" min="0" max="100">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes" rows="3">{{ todo.notes }}</textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{% url 'todo_detail' todo.pk %}">
+            <button type="button" class="btn btn-secondary">Cancel</button>
+        </a>
+    </form>
+</div>
+{% endblock %}

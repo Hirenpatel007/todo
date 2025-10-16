@@ -1,0 +1,214 @@
+{% extends 'todo/base.html' %}
+
+{% block title %}{{ todo.title }}{% endblock %}
+
+{% block extra_style %}
+<style>
+    .detail-container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .card h2 { margin-bottom: 20px; color: #2d3748; font-size: 20px; }
+    .todo-title-large { font-size: 28px; font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+    .badges { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .badge { padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; }
+    .priority-urgent { background: #742a2a; color: white; }
+    .priority-high { background: #fee; color: #c53030; }
+    .priority-medium { background: #fef3c7; color: #d97706; }
+    .priority-low { background: #d1fae5; color: #065f46; }
+    .status-badge { background: #e6fffa; color: #234e52; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+    .info-item { padding: 15px; background: #f7fafc; border-radius: 8px; }
+    .info-item .label { font-size: 12px; color: #718096; margin-bottom: 5px; }
+    .info-item .value { font-size: 16px; font-weight: 600; color: #2d3748; }
+    .progress-section { margin-bottom: 20px; }
+    .progress-bar { height: 20px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold; }
+    .description { color: #4a5568; line-height: 1.6; margin-bottom: 20px; }
+    .subtask-item { padding: 12px; background: #f7fafc; border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+    .subtask-item.completed { opacity: 0.6; text-decoration: line-through; }
+    .comment-item { padding: 15px; background: #f7fafc; border-radius: 8px; margin-bottom: 10px; }
+    .comment-text { color: #4a5568; margin-bottom: 5px; }
+    .comment-meta { font-size: 12px; color: #a0aec0; }
+    .form-group { margin-bottom: 15px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; }
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; width: 100%; }
+    .btn-secondary { background: #e2e8f0; color: #4a5568; }
+    .action-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
+    .action-buttons .btn { flex: 1; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'todo_list' %}" style="color: #667eea; text-decoration: none;">← Back to Tasks</a>
+</div>
+
+<div class="detail-container">
+    <div>
+        <div class="card">
+            <div class="todo-title-large">{{ todo.title }}</div>
+            
+            <div class="badges">
+                <span class="badge priority-{{ todo.priority }}">{{ todo.get_priority_display }}</span>
+                <span class="badge status-badge">{{ todo.get_status_display }}</span>
+                {% if todo.category %}
+                <span class="badge" style="background: {{ todo.category.color }}; color: white;">{{ todo.category.icon }} {{ todo.category.name }}</span>
+                {% endif %}
+                {% if todo.is_favorite %}
+                <span class="badge" style="background: #fef3c7; color: #d97706;">⭐ Favorite</span>
+                {% endif %}
+            </div>
+            
+            {% if todo.progress > 0 %}
+            <div class="progress-section">
+                <div style="margin-bottom: 5px; color: #718096; font-size: 14px;">Progress</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ todo.progress }}%">{{ todo.progress }}%</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if todo.description %}
+            <div class="description">{{ todo.description }}</div>
+            {% endif %}
+            
+            {% if todo.notes %}
+            <div style="padding: 15px; background: #fffaf0; border-left: 4px solid #ed8936; border-radius: 8px; margin-bottom: 20px;">
+                <strong style="color: #c05621;">Notes:</strong>
+                <div style="color: #744210; margin-top: 5px;">{{ todo.notes }}</div>
+            </div>
+            {% endif %}
+            
+            <div class="action-buttons">
+                <a href="{% url 'toggle_todo' todo.pk %}" style="flex: 1;">
+                    <button class="btn" style="background: #48bb78; color: white; width: 100%;">
+                        {% if todo.completed %}Mark Incomplete{% else %}Mark Complete{% endif %}
+                    </button>
+                </a>
+                <a href="{% url 'edit_todo' todo.pk %}" style="flex: 1;">
+                    <button class="btn" style="background: #4299e1; color: white; width: 100%;">Edit Task</button>
+                </a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>✓ Subtasks ({{ todo.subtasks.count }})</h2>
+            {% for subtask in todo.subtasks.all %}
+            <div class="subtask-item {% if subtask.completed %}completed{% endif %}">
+                <a href="{% url 'toggle_subtask' subtask.pk %}">
+                    <input type="checkbox" {% if subtask.completed %}checked{% endif %}>
+                </a>
+                <span>{{ subtask.title }}</span>
+            </div>
+            {% empty %}
+            <p style="color: #a0aec0;">No subtasks yet</p>
+            {% endfor %}
+            
+            <form method="post" style="margin-top: 15px;">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" name="subtask_title" placeholder="Add subtask">
+                </div>
+                <button type="submit" name="add_subtask" class="btn btn-primary">Add Subtask</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2>💬 Comments ({{ todo.comments.count }})</h2>
+            {% for comment in todo.comments.all %}
+            <div class="comment-item">
+                <div class="comment-text">{{ comment.text }}</div>
+                <div class="comment-meta">{{ comment.created_at|date:"M d, Y H:i" }}</div>
+            </div>
+            {% empty %}
+            <p style="color: #a0aec0;">No comments yet</p>
+            {% endfor %}
+            
+            <form method="post" style="margin-top: 15px;">
+                {% csrf_token %}
+                <div class="form-group">
+                    <textarea name="comment_text" placeholder="Add a comment" rows="3"></textarea>
+                </div>
+                <button type="submit" name="add_comment" class="btn btn-primary">Add Comment</button>
+            </form>
+        </div>
+    </div>
+    
+    <div>
+        <div class="card">
+            <h2>👥 Share Task</h2>
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 10px; background: {% if message.tags == 'error' %}#fee{% else %}#d4edda{% endif %}; color: {% if message.tags == 'error' %}#c33{% else %}#155724{% endif %}; border-radius: 8px; margin-bottom: 10px; font-size: 14px;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" name="share_username" placeholder="Enter username to share with">
+                </div>
+                <button type="submit" name="share_task" class="btn btn-primary">Share Task</button>
+            </form>
+            {% if todo.shared_with.all %}
+            <div style="margin-top: 15px;">
+                <div class="label" style="margin-bottom: 10px;">Shared with:</div>
+                {% for user in todo.shared_with.all %}
+                <div style="padding: 8px; background: #f7fafc; border-radius: 6px; margin-bottom: 5px;">
+                    👤 {{ user.username }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card">
+            <h2>📊 Details</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">Created</div>
+                    <div class="value">{{ todo.created_at|date:"M d, Y" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Updated</div>
+                    <div class="value">{{ todo.updated_at|date:"M d, Y" }}</div>
+                </div>
+                {% if todo.due_date %}
+                <div class="info-item">
+                    <div class="label">Due Date</div>
+                    <div class="value">{{ todo.due_date|date:"M d, Y" }}</div>
+                </div>
+                {% endif %}
+                {% if todo.completed_at %}
+                <div class="info-item">
+                    <div class="label">Completed</div>
+                    <div class="value">{{ todo.completed_at|date:"M d, Y" }}</div>
+                </div>
+                {% endif %}
+                {% if todo.estimated_time %}
+                <div class="info-item">
+                    <div class="label">Estimated Time</div>
+                    <div class="value">{{ todo.estimated_time }} min</div>
+                </div>
+                {% endif %}
+                {% if todo.actual_time %}
+                <div class="info-item">
+                    <div class="label">Actual Time</div>
+                    <div class="value">{{ todo.actual_time }} min</div>
+                </div>
+                {% endif %}
+            </div>
+            
+            {% if todo.tags %}
+            <div style="margin-top: 15px;">
+                <div class="label" style="margin-bottom: 10px;">Tags</div>
+                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                    <span style="background: #edf2f7; padding: 4px 10px; border-radius: 12px; font-size: 12px;">{{ todo.tags }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

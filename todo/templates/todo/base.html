@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Todo List{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+        .navbar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand { font-size: 24px; font-weight: bold; }
+        .nav-menu { display: flex; gap: 20px; list-style: none; align-items: center; }
+        .nav-menu a { color: white; text-decoration: none; padding: 8px 16px; border-radius: 8px; transition: background 0.3s; }
+        .nav-menu a:hover, .nav-menu a.active { background: rgba(255,255,255,0.2); }
+        .user-menu { display: flex; gap: 15px; align-items: center; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .footer { background: #2d3748; color: white; text-align: center; padding: 20px; margin-top: 50px; }
+        {% block extra_style %}{% endblock %}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">📝 Todo App</div>
+<ul class="nav-menu">
+                <li><a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>Dashboard</a></li>
+                <li><a href="{% url 'todo_list' %}" {% if request.resolver_match.url_name == 'todo_list' %}class="active"{% endif %}>Tasks</a></li>
+                <li><a href="{% url 'categories' %}" {% if request.resolver_match.url_name == 'categories' %}class="active"{% endif %}>Categories</a></li>
+                <li><a href="{% url 'calendar' %}" {% if request.resolver_match.url_name == 'calendar' %}class="active"{% endif %}>Calendar</a></li>
+                <li><a href="{% url 'analytics' %}" {% if request.resolver_match.url_name == 'analytics' %}class="active"{% endif %}>Analytics</a></li>
+            </ul>
+            <div class="user-menu">
+                <span>👤 {{ user.username }}</span>
+                <a href="{% url 'profile' %}" style="padding: 6px 12px; background: rgba(255,255,255,0.2); border-radius: 6px;">Profile</a>
+                <a href="{% url 'logout' %}" style="padding: 6px 12px; background: rgba(255,255,255,0.2); border-radius: 6px;">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <footer class="footer">
+        <p>Created by Hiren Patel | © 2024 Todo List App</p>
+    </footer>
+</body>
+</html>

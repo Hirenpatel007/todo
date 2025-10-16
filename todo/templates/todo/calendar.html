@@ -1,0 +1,64 @@
+{% extends 'todo/base.html' %}
+
+{% block title %}Calendar{% endblock %}
+
+{% block extra_style %}
+<style>
+    .calendar-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .calendar-header { text-align: center; margin-bottom: 30px; }
+    .calendar-header h2 { color: #2d3748; font-size: 24px; }
+    .tasks-by-date { display: grid; gap: 15px; }
+    .date-group { background: #f7fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea; }
+    .date-header { font-size: 18px; font-weight: bold; color: #2d3748; margin-bottom: 15px; }
+    .task-item { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .task-title { font-weight: 600; color: #2d3748; }
+    .task-meta { display: flex; gap: 10px; align-items: center; }
+    .badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .priority-urgent { background: #742a2a; color: white; }
+    .priority-high { background: #fee; color: #c53030; }
+    .priority-medium { background: #fef3c7; color: #d97706; }
+    .priority-low { background: #d1fae5; color: #065f46; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="calendar-container">
+    <div class="calendar-header">
+        <h2>📅 Task Calendar</h2>
+        <p style="color: #718096;">Tasks organized by due date</p>
+    </div>
+    
+    <div class="tasks-by-date">
+        {% regroup todos by due_date as date_list %}
+        {% for date_group in date_list %}
+        <div class="date-group">
+            <div class="date-header">{{ date_group.grouper|date:"F d, Y" }}</div>
+            {% for todo in date_group.list %}
+            <div class="task-item">
+                <div>
+                    <div class="task-title">
+                        <a href="{% url 'todo_detail' todo.pk %}" style="text-decoration: none; color: inherit;">{{ todo.title }}</a>
+                    </div>
+                    {% if todo.category %}
+                    <div style="font-size: 12px; color: #718096; margin-top: 5px;">{{ todo.category.icon }} {{ todo.category.name }}</div>
+                    {% endif %}
+                </div>
+                <div class="task-meta">
+                    <span class="badge priority-{{ todo.priority }}">{{ todo.get_priority_display }}</span>
+                    {% if todo.completed %}
+                    <span style="color: #48bb78; font-weight: bold;">✓</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 60px; color: #a0aec0;">
+            <div style="font-size: 64px; margin-bottom: 20px;">📅</div>
+            <h3>No scheduled tasks</h3>
+            <p>Tasks with due dates will appear here</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
